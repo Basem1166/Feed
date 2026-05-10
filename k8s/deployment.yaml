@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feed-service
+  namespace: default
+spec:
+  replicas: 2 
+  selector:
+    matchLabels:
+      app: feed-service
+  template:
+    metadata:
+      labels:
+        app: feed-service
+    spec:
+      containers:
+      - name: feed-app
+        image: ${{ secrets.ECR_REGISTRY }}/feed-service:latest # Handled by CI/CD 
+        ports:
+        - containerPort: 8000
+        env:
+          - name: REDIS_HOST
+            value: "master.feed-cache.z2vs1k.euw1.cache.amazonaws.com:6379"
+          - name: AUTH_SERVICE_URL
+            value: "http://auth-service.default.svc.cluster.local/validate"
+          - name: SQS_QUEUE_URL
+            value: "https://sqs.eu-west-1.amazonaws.com/1234567890/post-events" 
