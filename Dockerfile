@@ -1,25 +1,26 @@
 # Stage 1: Build stage
 FROM python:3.11-slim as builder
 WORKDIR /app
+
+# Install build essentials
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential && rm -rf /var/lib/apt/lists/*
 
+# Install dependencies globally in the builder stage
 COPY requirements.txt .
-# Install directly into a specific folder we control
-RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Stage 2: Runtime stage
 FROM python:3.11-slim
 WORKDIR /app
 
-# Copy the actual library files into the standard system path
-COPY --from=builder /install /usr/local
+# Copy ONLY the global site-packages from builder to runtime
+# This is the standard path for python:3.11-slim
+COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
 COPY . .
 
-# Standard Python behavior
 ENV PYTHONUNBUFFERED=1
-
 EXPOSE 8000
 
-# Now 'httpx' is in /usr/local/lib/python3.11/site-packages, 
-# which Python looks at by default! No PYTHONPATH needed.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# We use the absolute path to uvicorn to be 100% sure
+CMD ["/usr/local/bin/uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
