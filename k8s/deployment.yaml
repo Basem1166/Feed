@@ -34,4 +34,4 @@ spec:
           - name: AUTH_SERVICE_URL
             value: "http://auth-service.default.svc.cluster.local/validate"
           - name: SQS_QUEUE_URL
-            value: "https://sqs.eu-west-1.amazonaws.com/1234567890/post-events"
+            value: "https://sqs.eu-west-1.amazonaws.com/882945281384/feed-events.fifo"
