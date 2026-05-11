@@ -17,7 +17,7 @@ jobs:
         run: |
           pip install pytest httpx fastapi uvicorn redis boto3
       - name: Run Tests
-        run: python -mpytest tests/
+        run: python -m pytest tests/
   build-and-push:
     needs: test 
     runs-on: ubuntu-latest
