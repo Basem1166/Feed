@@ -16,6 +16,7 @@ spec:
       containers:
       - name: feed-app
         image: 882945281384.dkr.ecr.eu-west-1.amazonaws.com/feed-service:latest # Handled by CI/CD 
+        imagePullPolicy: Always
         ports:
         - containerPort: 8000
         # --- ADD THE RESOURCES BLOCK HERE ---
