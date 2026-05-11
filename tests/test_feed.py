@@ -8,7 +8,7 @@ client = TestClient(app)
 def test_get_feed_no_auth():
     """Verify that the API rejects requests without a token."""
     response = client.get("/feed/user123")
-    assert response.status_code == 401 [cite: 20]
+    assert response.status_code == 401 
     assert response.json()["detail"] == "Authorization header missing"
 
 @patch("app.main.validate_token")
