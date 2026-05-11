@@ -2,3 +2,4 @@ fastapi
 uvicorn
 redis
 boto3
+httpx
