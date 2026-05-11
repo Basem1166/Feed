@@ -1,3 +1,4 @@
+import os
 import boto3
 import json
 from .database import add_post_to_feed

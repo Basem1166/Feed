@@ -23,14 +23,14 @@ async def validate_token(token: str):
 
 @app.get("/feed/{user_id}")
 async def get_feed(user_id: str, authorization: str = Header(None)):
-    # if not authorization:
-    #     raise HTTPException(status_code=401, detail="Authorization header missing")
+    if not authorization:
+        raise HTTPException(status_code=401, detail="Authorization header missing")
     
     # # Extract JWT from "Bearer <token>"
-    # token = authorization.split(" ")[1] if " " in authorization else authorization
+    token = authorization.split(" ")[1] if " " in authorization else authorization
     
     # # 1. VALIDATE: Call Auth Service [cite: 20, 21]
-    # await validate_token(token)
+    await validate_token(token)
     
     # 2. FETCH: Get data from Redis 
     post_ids = r.zrevrange(f"feed:{user_id}", 0, 19)
