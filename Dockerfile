@@ -22,14 +22,13 @@ WORKDIR /app
 COPY --from=builder /root/.local /root/.local
 COPY . .
 
-# Update PATH to include the user-installed binaries
+# --- UPDATE THESE LINES ---
 ENV PATH=/root/.local/bin:$PATH
+# This tells Python to look in the site-packages folder you copied
+ENV PYTHONPATH=/root/.local/lib/python3.11/site-packages
 ENV PYTHONUNBUFFERED=1
+# --------------------------
 
-# Expose the port FastAPI will run on
 EXPOSE 8000
 
-# Default command (can be overridden in EKS/K8s manifest)
-# To run the API: uvicorn app.main:app --host 0.0.0.0
-# To run the Consumer: python -m app.consumer
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
