@@ -5,7 +5,7 @@ from .database import r
 app = FastAPI()
 
 # URL of the Auth Service in your EKS cluster (likely via K8s service name)
-AUTH_SERVICE_URL = "http://auth-service.auth-namespace.svc.cluster.local/validate"
+AUTH_SERVICE_URL = "http://auth-service/validate"
 
 async def validate_token(token: str):
     # The Feed Service acts as a client to the Auth Service
