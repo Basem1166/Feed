@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: feed-app
-        image: ${{ secrets.ECR_REGISTRY }}/feed-service:latest # Handled by CI/CD 
+        image: 882945281384.dkr.ecr.eu-west-1.amazonaws.com/feed-service:latest # Handled by CI/CD 
         ports:
         - containerPort: 8000
         # --- ADD THE RESOURCES BLOCK HERE ---
