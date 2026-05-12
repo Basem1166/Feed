@@ -30,7 +30,7 @@ spec:
         # ------------------------------------
         env:
           - name: REDIS_HOST
-            value: "master.feed-cache-v2.z2vs1k.euw1.cache.amazonaws.com:6379"
+            value: "master.feed-cache-v2.z2vs1k.euw1.cache.amazonaws.com"
           - name: AUTH_SERVICE_URL
             value: "http://auth-service.default.svc.cluster.local/validate"
           - name: SQS_QUEUE_URL
