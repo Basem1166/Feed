@@ -11,7 +11,10 @@ def get_redis_client():
         port=6379, 
         decode_responses=True, 
         socket_timeout=2, 
-        socket_connect_timeout=2
+        socket_connect_timeout=2,
+        ssl=True,
+        ssl_cert_reqs=None,
+        retry_on_timeout=True
     )
 
 def add_post_to_feed(user_id, post_id, content, author_id, timestamp):

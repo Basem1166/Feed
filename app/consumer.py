@@ -33,17 +33,17 @@ def poll_queue():
                         timestamp = body.get("timestamp")
 
                         if event_type == "POST_CREATED":
-                            print(f"🚀 Processing POST_CREATED for post {post_id}", flush=True)
+                            print(f" Processing POST_CREATED for post {post_id}", flush=True)
                             
                             # NOW PASS ALL 5 ARGUMENTS IN THE CORRECT ORDER:
                             # 1. user_id (follower), 2. post_id, 3. content, 4. author_id, 5. timestamp
                             add_post_to_feed(author_id, post_id, content, author_id, timestamp)
                             
-                            print(f"✅ Successfully processed post {post_id}", flush=True)
+                            print(f" Successfully processed post {post_id}", flush=True)
 
                         sqs.delete_message(QueueUrl=QUEUE_URL, ReceiptHandle=msg['ReceiptHandle'])
 
                     except Exception as e:
-                        print(f"❌ Error processing message: {e}", flush=True)
+                        print(f" Error processing message: {e}", flush=True)
         except Exception as e:
             print(f"Error occurred while polling SQS: {e}",flush=True)
