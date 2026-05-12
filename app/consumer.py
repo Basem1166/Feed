@@ -11,30 +11,33 @@ QUEUE_URL = os.getenv("SQS_QUEUE_URL", "https://sqs.eu-west-1.amazonaws.com/8829
 def poll_queue():
     print("Starting SQS Polling...")
     while True:
-        print("!!! WORKER THREAD IS STARTING NOW !!!", flush=True)
-        response = sqs.receive_message(
-            QueueUrl=QUEUE_URL,
-            MaxNumberOfMessages=1, 
-            WaitTimeSeconds=20,
-            MessageAttributeNames=['All']
-        )
-        
-        if 'Messages' in response:
-            for msg in response['Messages']:
-                try:
-                    body = json.loads(msg['Body'])
-                    event_type = body.get("type")
-                    post_id = body.get("postId")
-                    
-                    # Logic: If a post is created, we need to push it to followers
-                    if event_type == "POST_CREATED":
-                        # In a real app, you'd fetch followers from RDS here
-                        # For now, let's assume 'actorId' is the person to update
-                        add_post_to_feed(body['actorId'], post_id, body['timestamp'])
-                    
-                    # 2. Critical: Always delete from SQS after success
-                    sqs.delete_message(QueueUrl=QUEUE_URL, ReceiptHandle=msg['ReceiptHandle'])
-                    print(f"Processed {event_type} for post {post_id}",flush=True)
-                    
-                except Exception as e:
-                    print(f"Error processing message: {e}",flush=True)
+        try:
+            print("!!! WORKER THREAD IS STARTING NOW !!!", flush=True)
+            response = sqs.receive_message(
+                QueueUrl=QUEUE_URL,
+                MaxNumberOfMessages=1, 
+                WaitTimeSeconds=20,
+                MessageAttributeNames=['All']
+            )
+            
+            if 'Messages' in response:
+                for msg in response['Messages']:
+                    try:
+                        body = json.loads(msg['Body'])
+                        event_type = body.get("type")
+                        post_id = body.get("postId")
+                        
+                        # Logic: If a post is created, we need to push it to followers
+                        if event_type == "POST_CREATED":
+                            # In a real app, you'd fetch followers from RDS here
+                            # For now, let's assume 'actorId' is the person to update
+                            add_post_to_feed(body['actorId'], post_id, body['timestamp'])
+                        
+                        # 2. Critical: Always delete from SQS after success
+                        sqs.delete_message(QueueUrl=QUEUE_URL, ReceiptHandle=msg['ReceiptHandle'])
+                        print(f"Processed {event_type} for post {post_id}",flush=True)
+                        
+                    except Exception as e:
+                        print(f"Error processing message: {e}",flush=True)
+        except Exception as e:
+            print(f"Error occurred while polling SQS: {e}",flush=True)
