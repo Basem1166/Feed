@@ -5,18 +5,21 @@ import json
 # Move the host to a variable, but don't connect yet
 REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
 
+def get_redis_client():
+    return redis.Redis(
+        host=REDIS_HOST, 
+        port=6379, 
+        decode_responses=True, 
+        socket_timeout=2, 
+        socket_connect_timeout=2
+    )
+
 def add_post_to_feed(user_id, post_id, content, author_id, timestamp):
     # Move the connection INSIDE the function
     print(f"🔗 Connecting to Redis at {REDIS_HOST}...", flush=True)
     
     try:
-        r = redis.Redis(
-            host=REDIS_HOST, 
-            port=6379, 
-            decode_responses=True, 
-            socket_timeout=5,
-            socket_connect_timeout=5
-        )
+        r = get_redis_client()
 
         print(f"📝 Adding post {post_id} to feed: {user_id}", flush=True)
         

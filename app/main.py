@@ -2,7 +2,7 @@ import httpx
 import threading 
 from fastapi import FastAPI, HTTPException, Header
 from contextlib import asynccontextmanager
-from .database import r
+from .database import get_redis_client
 from .consumer import poll_queue 
 
 # Logic to run on startup/shutdown
@@ -45,6 +45,7 @@ async def get_feed(user_id: str, authorization: str = Header(None)):
     
     # 2. FETCH: Get data from Redis 
     # This pulls the latest 20 post IDs
+    r = get_redis_client()
     post_ids = r.zrevrange(f"feed:{user_id}", 0, 19)
     
     return {
