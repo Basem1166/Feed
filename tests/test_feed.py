@@ -43,3 +43,18 @@ def test_get_feed_success(mock_get_redis, mock_validate):
     
     assert response.status_code == 200
     assert response.json()["feed"] == ["post_1", "post_2"]
+
+
+@patch("app.main.validate_token")
+@patch("app.main.get_redis_client")
+def test_get_feed_user_mismatch_returns_forbidden(mock_get_redis, mock_validate):
+    mock_validate.return_value = {"status": "valid", "user_id": "user123"}
+
+    mock_redis = MagicMock()
+    mock_get_redis.return_value = mock_redis
+
+    headers = {"Authorization": "Bearer fake_token"}
+    response = client.get("/feed/other-user", headers=headers)
+
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Forbidden: user ID mismatch"

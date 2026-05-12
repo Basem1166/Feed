@@ -1,6 +1,7 @@
 import redis
 import os
 import json
+from datetime import datetime
 
 # Move the host to a variable, but don't connect yet
 REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
@@ -34,9 +35,16 @@ def add_post_to_feed(user_id, post_id, content, author_id, timestamp):
             "timestamp": timestamp
         })
 
-        # Score it by the timestamp (converted to float if needed)
-        # For simple sorting, use time.time() or parse your timestamp string
-        r.zadd(f"feed:{user_id}", {post_data: 1620000000}) # Replace with actual score
+        # Score by post timestamp so feed ordering reflects real publish time.
+        try:
+            score = float(timestamp)
+        except (TypeError, ValueError):
+            try:
+                score = datetime.fromisoformat(str(timestamp).replace("Z", "+00:00")).timestamp()
+            except ValueError as exc:
+                raise ValueError(f"Invalid timestamp format: {timestamp}") from exc
+
+        r.zadd(f"feed:{user_id}", {post_data: score})
         
         r.zremrangebyrank(f"feed:{user_id}", 0, -101)
         print(f"✅ Success for user {user_id}", flush=True)

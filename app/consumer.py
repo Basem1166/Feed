@@ -12,7 +12,7 @@ def poll_queue():
     print("Starting SQS Polling...")
     while True:
         try:
-            print("!!! WORKER THREAD IS STARTING NOW !!!", flush=True)
+            print("!!! WORKER THREAD IS RUNNING NOW !!!", flush=True)
             response = sqs.receive_message(
                 QueueUrl=QUEUE_URL,
                 MaxNumberOfMessages=1, 

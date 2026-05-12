@@ -42,6 +42,10 @@ async def get_feed(user_id: str, authorization: str = Header(None)):
     
     # 1. VALIDATE: Call Auth Service
     user_data = await validate_token(token)
+
+    validated_user_id = str(user_data.get("user_id", ""))
+    if validated_user_id != str(user_id):
+        raise HTTPException(status_code=403, detail="Forbidden: user ID mismatch")
     
     # 2. FETCH: Get data from Redis 
     # This pulls the latest 20 post IDs
