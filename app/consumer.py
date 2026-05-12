@@ -28,10 +28,10 @@ def poll_queue():
                         post_id = body.get("postId")
                         
                         # Logic: If a post is created, we need to push it to followers
-                        # if event_type == "POST_CREATED":
-                        #     # In a real app, you'd fetch followers from RDS here
-                        #     # For now, let's assume 'actorId' is the person to update
-                        #     add_post_to_feed(body['actorId'], post_id, body['timestamp'])
+                        if event_type == "POST_CREATED":
+                            # In a real app, you'd fetch followers from RDS here
+                            # For now, let's assume 'actorId' is the person to update
+                            add_post_to_feed(body['actorId'], post_id, body['timestamp'])
                         
                         # 2. Critical: Always delete from SQS after success
                         sqs.delete_message(QueueUrl=QUEUE_URL, ReceiptHandle=msg['ReceiptHandle'])
