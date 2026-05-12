@@ -33,7 +33,7 @@ def poll_queue():
                     
                     # 2. Critical: Always delete from SQS after success
                     sqs.delete_message(QueueUrl=QUEUE_URL, ReceiptHandle=msg['ReceiptHandle'])
-                    print(f"Processed {event_type} for post {post_id}")
+                    print(f"Processed {event_type} for post {post_id}",flush=True)
                     
                 except Exception as e:
-                    print(f"Error processing message: {e}")
+                    print(f"Error processing message: {e}",flush=True)
