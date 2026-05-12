@@ -1,8 +1,10 @@
 import redis
 import os
+import json
 
-# Using Amazon ElastiCache (Redis) environment variables
+# Move the host to a variable, but don't connect yet
 REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
+
 def add_post_to_feed(user_id, post_id, content, author_id, timestamp):
     # Move the connection INSIDE the function
     print(f"🔗 Connecting to Redis at {REDIS_HOST}...", flush=True)
