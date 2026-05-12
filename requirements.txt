@@ -3,4 +3,3 @@ uvicorn
 redis
 boto3
 httpx
-requests
