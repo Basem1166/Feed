@@ -21,23 +21,29 @@ def poll_queue():
             )
             
             if 'Messages' in response:
+                # Inside your message loop in consumer.py
                 for msg in response['Messages']:
                     try:
                         body = json.loads(msg['Body'])
                         event_type = body.get("type")
                         post_id = body.get("postId")
-                        print(f"Received {event_type} for post {post_id}", flush=True)
-                        # Logic: If a post is created, we need to push it to followers
+                        # Extract the missing pieces:
+                        author_id = body.get("authorId")
+                        content = body.get("content", "")
+                        timestamp = body.get("timestamp")
+
                         if event_type == "POST_CREATED":
-                            # In a real app, you'd fetch followers from RDS here
-                            # For now, let's assume 'actorId' is the person to update
-                            add_post_to_feed(body['actorId'], post_id, body['timestamp'])
-                        
-                        # 2. Critical: Always delete from SQS after success
+                            print(f"🚀 Processing POST_CREATED for post {post_id}", flush=True)
+                            
+                            # NOW PASS ALL 5 ARGUMENTS IN THE CORRECT ORDER:
+                            # 1. user_id (follower), 2. post_id, 3. content, 4. author_id, 5. timestamp
+                            add_post_to_feed(author_id, post_id, content, author_id, timestamp)
+                            
+                            print(f"✅ Successfully processed post {post_id}", flush=True)
+
                         sqs.delete_message(QueueUrl=QUEUE_URL, ReceiptHandle=msg['ReceiptHandle'])
-                        print(f"Processed {event_type} for post {post_id}",flush=True)
-                        
+
                     except Exception as e:
-                        print(f"Error processing message: {e}",flush=True)
+                        print(f"❌ Error processing message: {e}", flush=True)
         except Exception as e:
             print(f"Error occurred while polling SQS: {e}",flush=True)
