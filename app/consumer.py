@@ -11,6 +11,7 @@ QUEUE_URL = os.getenv("SQS_QUEUE_URL", "https://sqs.eu-west-1.amazonaws.com/8829
 def poll_queue():
     print("Starting SQS Polling...")
     while True:
+        print("!!! WORKER THREAD IS STARTING NOW !!!", flush=True)
         response = sqs.receive_message(
             QueueUrl=QUEUE_URL,
             MaxNumberOfMessages=1, 
