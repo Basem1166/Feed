@@ -16,7 +16,7 @@ def poll_queue():
             response = sqs.receive_message(
                 QueueUrl=QUEUE_URL,
                 MaxNumberOfMessages=1, 
-                WaitTimeSeconds=20,
+                WaitTimeSeconds=5,
                 MessageAttributeNames=['All']
             )
             
@@ -26,7 +26,7 @@ def poll_queue():
                         body = json.loads(msg['Body'])
                         event_type = body.get("type")
                         post_id = body.get("postId")
-                        
+                        print(f"Received {event_type} for post {post_id}", flush=True)
                         # Logic: If a post is created, we need to push it to followers
                         if event_type == "POST_CREATED":
                             # In a real app, you'd fetch followers from RDS here
